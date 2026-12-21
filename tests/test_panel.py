@@ -49,6 +49,16 @@ class PanelTests(unittest.TestCase):
         cls.web = web
         cls.client = web.app.test_client()
 
+    def test_private_panel_assets(self):
+        html = self.client.get("/").text
+        self.assertIn('name="robots" content="noindex', html)
+        self.assertIn("Disallow: /", self.client.get("/robots.txt").text)
+        with self.client.get("/assets/site.webmanifest") as response:
+            manifest = json.loads(response.data)
+        for item in manifest["icons"]:
+            with self.client.get(item["src"]) as response:
+                self.assertEqual(response.mimetype, "image/png")
+
     def test_requires_connection(self):
         self.assertEqual(self.client.post("/api/clone/start", json={}).status_code, 409)
 

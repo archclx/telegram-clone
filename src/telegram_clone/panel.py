@@ -18,4 +18,8 @@ def create_panel(*, demo=False):
     def index():
         return render_template("index.html", demo=demo)
 
+    @app.get("/robots.txt")
+    def robots():
+        return "User-agent: *\nDisallow: /\n", {"Content-Type": "text/plain"}
+
     return app
