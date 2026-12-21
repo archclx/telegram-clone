@@ -1,0 +1,31 @@
+{
+  "url": "http://127.0.0.1:5050",
+  "viewport": [1280, 800],
+  "steps": [
+    {"caption": "Sign in with the offline demo account"},
+    {"click": "#connect"},
+    {"caption": "Choose the channel to copy from"},
+    {"click": "#source"},
+    {"type": ["#search", "Field"]},
+    {"click": "[data-id='101']"},
+    {"caption": "Select a destination you can post to"},
+    {"click": "#dest"},
+    {"click": "[data-id='102']"},
+    {"caption": "Check the size of the source channel"},
+    {"click": "#estimate"},
+    {"wait": 1300},
+    {"shot": "estimate"},
+    {"key": "Escape"},
+    {"caption": "Start copying the channel history"},
+    {"click": "#start"},
+    {"wait": 2900},
+    {"caption": "Follow file transfers and message counts"},
+    {"wait": 3400},
+    {"shot": "transfer"},
+    {"wait": 4700},
+    {"caption": "Keep syncing new posts until you stop the clone"},
+    {"wait": 2400},
+    {"click": "#stop"},
+    {"wait": 700}
+  ]
+}

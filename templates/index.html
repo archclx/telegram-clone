@@ -1,1180 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>telegram-clone</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg: #0a0a0f;
-            --surface: #12121a;
-            --surface-2: #1a1a26;
-            --border: #2a2a3a;
-            --text: #e4e4ec;
-            --text-dim: #8888a0;
-            --accent: #7c5cfc;
-            --accent-glow: rgba(124, 92, 252, 0.25);
-            --green: #34d399;
-            --red: #f87171;
-            --amber: #fbbf24;
-            --radius: 12px;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            line-height: 1.5;
-        }
-
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        /* header */
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 40px;
-        }
-
-        .header-logo {
-            height: 32px;
-            object-fit: contain;
-            display: block;
-        }
-
-        .status-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 100px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            background: var(--surface);
-            border: 1px solid var(--border);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--red);
-        }
-
-        .status-dot.online {
-            background: var(--green);
-            box-shadow: 0 0 8px var(--green);
-        }
-
-        /* cards */
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            margin-bottom: 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .card-title {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-dim);
-            margin-bottom: 16px;
-        }
-
-        /* channel selector */
-        .select-group {
-            margin-bottom: 16px;
-        }
-
-        .select-group label {
-            display: block;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--text-dim);
-            margin-bottom: 6px;
-        }
-
-        .select-group select {
-            width: 100%;
-            padding: 10px 14px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-family: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-            outline: none;
-            appearance: none;
-            -webkit-appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238888a0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            transition: border-color 0.2s;
-        }
-
-        .select-group select:focus {
-            border-color: var(--accent);
-        }
-
-        .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .settings-grid .select-group { margin-bottom: 4px; }
-        .settings-grid input, .settings-grid select {
-            width: 100%; padding: 10px 12px; background: var(--surface-2);
-            border: 1px solid var(--border); border-radius: 8px; color: var(--text);
-            font: inherit; font-size: 0.9rem;
-        }
-        .settings-grid input:focus, .settings-grid select:focus { outline: none; border-color: var(--accent); }
-        .settings-note { color: var(--text-dim); font-size: 0.78rem; margin: 12px 0; }
-        .settings-message { font-size: 0.82rem; color: var(--green); margin-top: 10px; }
-        .login-step { margin-top: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
-        @media (max-width: 560px) { .settings-grid { grid-template-columns: 1fr; } }
-
-        .select-group select:hover {
-            border-color: var(--accent);
-        }
-
-        /* buttons */
-        .btn-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            outline: none;
-        }
-
-        .btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            background: #6b4ce0;
-            box-shadow: 0 0 30px var(--accent-glow);
-            transform: translateY(-1px);
-        }
-
-        .btn-danger {
-            background: rgba(248, 113, 113, 0.15);
-            color: var(--red);
-            border: 1px solid rgba(248, 113, 113, 0.3);
-        }
-
-        .btn-danger:hover:not(:disabled) {
-            background: rgba(248, 113, 113, 0.25);
-        }
-
-        /* progress */
-        .progress-wrap {
-            margin-bottom: 20px;
-        }
-
-        .progress-bar-outer {
-            width: 100%;
-            height: 6px;
-            background: var(--surface-2);
-            border-radius: 100px;
-            overflow: hidden;
-            margin-bottom: 12px;
-        }
-
-        .progress-bar-inner {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), #a78bfa);
-            border-radius: 100px;
-            width: 0%;
-            transition: width 0.4s ease;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
-        }
-
-        .stat-box {
-            text-align: center;
-            padding: 14px 8px;
-            background: var(--surface-2);
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-top: 2px;
-        }
-
-        .stat-value.green {
-            color: var(--green);
-        }
-
-        .stat-value.amber {
-            color: var(--amber);
-        }
-
-        .stat-value.red {
-            color: var(--red);
-        }
-
-        /* job status */
-        .job-status {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            background: var(--surface-2);
-            border-radius: 8px;
-            font-size: 0.85rem;
-            margin-bottom: 16px;
-            border: 1px solid var(--border);
-        }
-
-        .job-status .pulse {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent);
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-                box-shadow: 0 0 0 0 var(--accent-glow);
-            }
-
-            50% {
-                opacity: 0.7;
-                box-shadow: 0 0 0 8px transparent;
-            }
-        }
-
-        .job-status.idle .pulse {
-            background: var(--text-dim);
-            animation: none;
-        }
-
-        .job-status.done .pulse {
-            background: var(--green);
-            animation: none;
-        }
-
-        .job-status.error .pulse {
-            background: var(--red);
-            animation: none;
-        }
-
-        /* file transfer progress */
-        .file-progress {
-            display: none;
-            margin-bottom: 16px;
-            padding: 14px 16px;
-            background: var(--surface-2);
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .file-progress.active {
-            display: block;
-        }
-
-        .file-progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .file-progress-phase {
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-        }
-
-        .file-progress-phase.downloading {
-            color: var(--amber);
-        }
-
-        .file-progress-phase.uploading {
-            color: var(--accent);
-        }
-
-        .file-progress-size {
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .file-progress-name {
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            margin-bottom: 8px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-        }
-
-        .file-bar-outer {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 100px;
-            overflow: hidden;
-        }
-
-        .file-bar-inner {
-            height: 100%;
-            border-radius: 100px;
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        .file-bar-inner.downloading {
-            background: linear-gradient(90deg, var(--amber), #f59e0b);
-        }
-
-        .file-bar-inner.uploading {
-            background: linear-gradient(90deg, var(--accent), #a78bfa);
-        }
-
-        .progress-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            margin-bottom: 8px;
-        }
-
-        .last-error {
-            margin-top: 10px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            background: rgba(255, 107, 107, 0.08);
-            border: 1px solid rgba(255, 107, 107, 0.35);
-            color: #ffd6d6;
-            font-size: 0.75rem;
-            line-height: 1.4;
-        }
-
-        .last-error.muted {
-            background: rgba(255, 255, 255, 0.04);
-            border-color: rgba(255, 255, 255, 0.08);
-            color: var(--text-dim);
-        }
-
-        /* tracker info */
-        .tracker-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-        }
-
-        /* log feed */
-        .log-feed {
-            max-height: 180px;
-            overflow-y: auto;
-            font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
-            font-size: 0.75rem;
-            color: var(--text-dim);
-            line-height: 1.8;
-            scrollbar-width: thin;
-            scrollbar-color: var(--border) transparent;
-        }
-
-        .log-feed .entry {
-            padding: 2px 0;
-            border-bottom: 1px solid rgba(42, 42, 58, 0.5);
-        }
-
-        .log-feed .msg-id {
-            color: var(--accent);
-        }
-
-        .log-feed .success {
-            color: var(--green);
-        }
-
-        .log-feed .fail {
-            color: var(--red);
-        }
-
-        /* footer */
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            font-size: 0.8rem;
-        }
-
-        .footer a {
-            color: var(--text-dim);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer a:hover {
-            color: var(--text);
-        }
-
-        /* responsive */
-        @media (max-width: 500px) {
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .container {
-                padding: 20px 14px;
-            }
-        }
-
-        /* channel size estimation */
-        .btn-sm {
-            padding: 8px 14px;
-            border: none;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 0.75rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            outline: none;
-            background: var(--surface-2);
-            color: var(--text-dim);
-            border: 1px solid var(--border);
-            margin-top: 8px;
-        }
-
-        .btn-sm:hover:not(:disabled) {
-            color: var(--text);
-            border-color: var(--accent);
-        }
-
-        .btn-sm:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .size-result {
-            display: none;
-            margin-top: 12px;
-            padding: 14px 16px;
-            background: var(--surface-2);
-            border-radius: 8px;
-            border: 1px solid var(--border);
-        }
-
-        .size-result.active {
-            display: block;
-        }
-
-        .size-result-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .size-result-title {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text);
-        }
-
-        .size-result-total {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--accent);
-        }
-
-        .size-breakdown {
-            display: grid;
-            grid-template-columns: 1fr auto auto;
-            gap: 4px 16px;
-            font-size: 0.75rem;
-            color: var(--text-dim);
-        }
-
-        .size-breakdown .type-label {
-            text-transform: capitalize;
-        }
-
-        .size-breakdown .type-count {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .size-breakdown .type-size {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-            color: var(--text);
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telegram Clone · Channel transfer</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#215bef">
+  <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+  <link rel="stylesheet" href="/assets/panel.css">
+  <script defer src="/assets/panel.js"></script>
 </head>
-
-<body>
-    <div class="container">
-        <div class="header">
-            <img src="/assets/telegram_logo.png" alt="telegram-clone" class="header-logo">
-            <div class="status-badge">
-                <div class="status-dot" id="statusDot"></div>
-                <span id="statusText">connecting...</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-title">settings</div>
-            <div class="settings-grid">
-                <div class="select-group"><label for="apiId">Telegram API ID</label><input id="apiId" inputmode="numeric" placeholder="From my.telegram.org"></div>
-                <div class="select-group"><label for="apiHash">Telegram API hash</label><input id="apiHash" type="password" autocomplete="new-password" placeholder="Saved securely on this machine"></div>
-                <div class="select-group"><label for="phone">Phone number</label><input id="phone" placeholder="+1234567890"></div>
-                <div class="select-group"><label for="trackerBackend">Tracker storage</label><select id="trackerBackend"><option value="json">JSON file</option><option value="sqlite">SQLite</option><option value="supabase">Supabase</option></select></div>
-                <div class="select-group"><label for="sqliteDb">SQLite database path</label><input id="sqliteDb" placeholder="clone_tracker.db"></div>
-                <div class="select-group"><label for="supabaseUrl">Supabase URL</label><input id="supabaseUrl" placeholder="https://…supabase.co"></div>
-                <div class="select-group"><label for="supabaseKey">Supabase key</label><input id="supabaseKey" type="password" autocomplete="new-password" placeholder="Saved securely on this machine"></div>
-                <div class="select-group"><label for="fastThreads">Parallel transfer threads</label><input id="fastThreads" type="number" min="1" placeholder="Automatic"></div>
-            </div>
-            <p class="settings-note">Telegram credentials are saved in a local settings.json file. Leave a secret blank to keep the saved value.</p>
-            <div class="btn-row"><button class="btn btn-primary" id="saveSettingsBtn" onclick="saveSettings()">save settings &amp; connect</button></div>
-            <div class="settings-message" id="settingsMessage" role="status"></div>
-            <div class="login-step" id="loginStep" hidden>
-                <div class="settings-grid">
-                    <div class="select-group" id="loginCodeGroup"><label for="loginCode">Telegram login code</label><input id="loginCode" autocomplete="one-time-code" inputmode="numeric"></div>
-                    <div class="select-group" id="loginPasswordGroup" hidden><label for="loginPassword">Telegram 2-step verification password</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
-                </div>
-                <button class="btn btn-primary" id="loginBtn" onclick="submitLogin()">verify code</button>
-            </div>
-            <div class="btn-row" style="margin-top:12px;gap:18px;flex-wrap:wrap">
-                <label style="font-size:.8rem;color:var(--text-dim)"><input type="checkbox" id="notifyError"> notify me on errors</label>
-                <label style="font-size:.8rem;color:var(--text-dim)"><input type="checkbox" id="notifyComplete"> notify me on completion</label>
-            </div>
-        </div>
-
-        <!-- channel selector -->
-        <div class="card" id="configCard">
-            <div class="card-title">channels</div>
-            <div class="select-group">
-                <label for="sourceSelect">source — clone from</label>
-                <select id="sourceSelect"></select>
-                <button class="btn-sm" id="estimateBtn" onclick="estimateSize()" disabled>estimate channel size</button>
-            </div>
-            <div id="sizeResult" class="size-result"></div>
-            <div class="select-group">
-                <label for="destSelect">destination — clone to</label>
-                <select id="destSelect">
-                    <option value="">loading channels...</option>
-                </select>
-            </div>
-            <div class="btn-row">
-                <label
-                    style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-dim);cursor:pointer;user-select:none;">
-                    <input type="checkbox" id="largestFirstCheck"
-                        style="accent-color:var(--accent);width:16px;height:16px;cursor:pointer;"> largest files first
-                </label>
-            </div>
-            <div class="btn-row">
-                <button class="btn btn-primary" id="startBtn" disabled onclick="startClone()">start clone</button>
-                <button class="btn btn-danger" id="stopBtn" disabled onclick="stopClone()">stop</button>
-            </div>
-        </div>
-
-        <!-- progress -->
-        <div class="card">
-            <div class="card-title">progress</div>
-
-            <div class="job-status idle" id="jobStatus">
-                <div class="pulse"></div>
-                <span id="jobStatusText">idle</span>
-            </div>
-
-            <div class="progress-info">
-                <span id="progressText">0 / 0 messages</span>
-                <span id="progressPct">0%</span>
-            </div>
-
-            <div class="progress-wrap">
-                <div class="progress-bar-outer">
-                    <div class="progress-bar-inner" id="progressBar"></div>
-                </div>
-            </div>
-
-            <div class="last-error muted" id="lastError">no errors</div>
-
-            <div class="file-progress" id="fileProgress">
-                <div class="file-progress-header">
-                    <span class="file-progress-phase" id="filePhase">downloading</span>
-                    <span class="file-progress-size">
-                        <span id="fileSpeed" style="margin-right: 8px; color: var(--accent);">0 B/s</span>
-                        <span id="fileSize">0 B / 0 B</span>
-                    </span>
-                </div>
-                <div class="file-progress-name" id="fileName">—</div>
-                <div class="file-bar-outer">
-                    <div class="file-bar-inner" id="fileBar"></div>
-                </div>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-box">
-                    <div class="stat-value green" id="statCloned">0</div>
-                    <div class="stat-label">cloned</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value amber" id="statSkipped">0</div>
-                    <div class="stat-label">skipped</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value amber" id="statSkippedLimit">0</div>
-                    <div class="stat-label">over limit</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value red" id="statFailed">0</div>
-                    <div class="stat-label">failed</div>
-                </div>
-                <div class="stat-box">
-                    <div class="stat-value" id="statTotal">0</div>
-                    <div class="stat-label">total</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- log -->
-        <div class="card">
-            <div class="card-title">log</div>
-            <div class="log-feed" id="logFeed">
-                <div class="entry" style="color: var(--text-dim)">waiting for clone job...</div>
-            </div>
-        </div>
-
-        <!-- tracker -->
-        <div class="card">
-            <div class="card-title">tracker</div>
-            <div class="tracker-info">
-                <span>total cloned: <strong id="trackerTotal">—</strong></span>
-                <span>last run: <strong id="trackerLastRun">—</strong></span>
-            </div>
-        </div>
-
-
+{% macro icon(name) -%}
+<svg aria-hidden="true" class="icon"><use href="/assets/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro close() -%}
+<button type="button" class="square" aria-label="Close" data-close>{{ icon('close') }}</button>
+{%- endmacro %}
+<body data-demo="{{ 'true' if demo else 'false' }}">
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="/assets/logo-mark.svg" width="35" height="35" alt="">Telegram Clone</div>
+      {% if demo %}<span class="demo">Demo</span>{% endif %}
+      <span id="account" class="status">Connecting…</span>
+      <button id="settings" aria-label="Settings">{{ icon('gear') }}<span>Settings</span></button>
     </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Channel transfer</h1>
+        <p>Copy message history and keep new posts in sync.</p>
+      </div>
+      <div id="tracker" hidden>
+        <div>{{ icon('database') }}<strong id="total"></strong> cloned all time</div>
+        <small id="lastRun"></small>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to manage transfers.</noscript>
+    <p class="error" role="alert" id="error"></p>
+    <section id="welcome" class="panel" hidden>
+      <div>
+        <h2>{{ 'Try a sample transfer' if demo else 'Connect your Telegram account' }}</h2>
+        <p id="welcomeText">{% if demo %}Explore the workspace with fictional channels. No Telegram account or credentials needed.{% else %}Sign in with your API ID, API hash and phone number to choose channels from your account.{% endif %}</p>
+        <button class="primary" id="connect">{{ 'Sign in as Alex' if demo else 'Connect Telegram' }}{{ icon('arrow') }}</button>
+      </div>
+      <svg class="flight" viewBox="0 0 370 200" aria-hidden="true">
+        <path d="M0 170C134 186 167 56 98 95C41 131 127 213 224 97" fill="none" stroke="#6c98fe" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 9"/>
+        <image href="/assets/logo-mark.svg" x="164" y="12" width="169" height="169"/>
+      </svg>
+    </section>
+    <div id="workspace" hidden>
+      <section class="panel route" aria-label="Clone setup">
+        <div class="pair">
+          {% for key,label in [('source','Source'), ('dest','Destination')] %}
+          <div class="endpoint">
+            <div class="line"><h2 id="{{ key }}Label">{{ label }}</h2>
+              {% if key == 'source' %}<button class="link" id="estimate">{{ icon('scan') }}<span>Estimate size</span></button>{% endif %}
+            </div>
+            <button class="selector" id="{{ key }}" aria-haspopup="dialog" aria-labelledby="{{ key }}Label {{ key }}Name">
+              <span class="avatar">{{ icon('channel') }}</span>
+              <span class="identity"><strong id="{{ key }}Name">Choose channel</strong><small></small></span>
+              {{ icon('chevron') }}
+            </button>
+          </div>
+          {% if loop.first %}<div class="direction">{{ icon('arrow') }}</div>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="actions">
+          <label class="check"><input type="checkbox" id="largest">Largest files first</label>
+          <button id="refresh" class="link">{{ icon('refresh') }}Refresh channels</button>
+          <button id="start" class="primary" disabled>{{ icon('play') }}Start clone</button>
+          <button id="stop" class="danger" hidden>{{ icon('stop') }}Stop clone</button>
+        </div>
+      </section>
+      <div class="monitor">
+        <section class="panel">
+          <div class="line"><h2>Transfer progress</h2><span class="status" id="state" role="status">Idle</span></div>
+          <div class="progress">
+            <div class="line"><strong id="percent">0%</strong><span id="processed">0 / 0 messages</span></div>
+            <progress id="meter" aria-label="Messages processed" max="100" value="0"></progress>
+          </div>
+          <dl>
+            {% for id, label in [('cloned','Cloned'), ('skipped','Skipped'), ('over','Over limit'), ('failed','Failed')] %}
+            <div><dt>{{ label }}</dt><dd id="{{ id }}">0</dd></div>
+            {% endfor %}
+          </dl>
+          <div id="file" hidden>
+            <div class="line"><strong id="filename"></strong><span id="speed"></span></div>
+            <progress id="fileMeter" aria-label="File progress" max="100" value="0"></progress>
+            <div class="line"><span id="phase"></span><span id="bytes"></span></div>
+          </div>
+          <p id="hint">Choose two channels to start a transfer.</p>
+        </section>
+        <section class="panel activity">
+          <div class="line"><h2>Activity</h2><button class="link" id="clear">Clear log</button></div>
+          <ol id="log" aria-label="Recent activity" tabindex="0"></ol>
+          <p id="empty">New events will appear here.</p>
+        </section>
+      </div>
+    </div>
+  </main>
 
-    <script>
-        const $ = id => document.getElementById(id);
-        let evtSource = null;
-        let logCount = 0;
-        let jobRunning = false;
-        let sseRetries = 0;
-        let sseReconnectTimer = null;
-        let pollTimer = null;
-        let lastErrorAt = null;
-        let lastSkipAt = null;
-        let lastJobState = null;
-
-        // -- init --
-        async function init() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-                if (data.settings) populateSettings(data.settings);
-                showLogin(data.login_state);
-
-                if (data.logged_in) {
-                    $('statusDot').classList.add('online');
-                    $('statusText').textContent = `@${data.user.username || data.user.name}`;
-                } else {
-                    $('statusText').textContent = 'not connected';
-                }
-
-                if (data.tracker) {
-                    $('trackerTotal').textContent = data.tracker.total_cloned;
-                    $('trackerLastRun').textContent = data.tracker.last_run
-                        ? new Date(data.tracker.last_run).toLocaleString()
-                        : 'never';
-                }
-
-                if (data.job && data.job.running) {
-                    jobRunning = true;
-                    $('startBtn').disabled = true;
-                    $('stopBtn').disabled = false;
-                    setJobState('running');
-                    if (data.job.last_stats) {
-                        updateStats(data.job.last_stats);
-                    }
-                    connectSSE();
-                } else {
-                    $('stopBtn').disabled = true;
-                }
-            } catch (e) {
-                $('statusText').textContent = 'error';
-            }
-
-            loadChannels();
-            startPolling();
-        }
-
-        function populateSettings(s) {
-            $('apiId').value = s.api_id || '';
-            $('phone').value = s.phone || '';
-            $('trackerBackend').value = s.tracker_backend || 'json';
-            $('sqliteDb').value = s.sqlite_db || '';
-            $('supabaseUrl').value = s.supabase_url || '';
-            $('notifyError').checked = !!s.notify_on_error;
-            $('notifyComplete').checked = !!s.notify_on_complete;
-            $('fastThreads').value = s.fast_telethon_threads || '';
-            $('apiHash').placeholder = s.api_hash_set ? 'Saved — blank keeps current value' : 'From my.telegram.org';
-            $('supabaseKey').placeholder = s.supabase_key_set ? 'Saved — blank keeps current value' : 'Supabase key';
-        }
-
-        function showLogin(state) {
-            $('loginStep').hidden = state !== 'code' && state !== 'password';
-            $('loginCodeGroup').hidden = state !== 'code';
-            $('loginPasswordGroup').hidden = state !== 'password';
-            $('loginBtn').hidden = state !== 'code' && state !== 'password';
-            $('loginBtn').textContent = state === 'password' ? 'verify password' : 'verify code';
-            if (state === 'phone') $('settingsMessage').textContent = 'enter your phone number above and save settings to receive a Telegram code';
-        }
-
-        async function submitLogin() {
-            const state = $('loginPasswordGroup').hidden ? 'code' : 'password';
-            const payload = state === 'code' ? {code: $('loginCode').value} : {password: $('loginPassword').value};
-            const button = $('loginBtn');
-            button.disabled = true;
-            $('settingsMessage').textContent = 'verifying…';
-            try {
-                const res = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'login failed');
-                showLogin(data.login_state);
-                if (data.logged_in) {
-                    $('loginCode').value = ''; $('loginPassword').value = '';
-                    $('settingsMessage').textContent = 'Telegram connected';
-                    await loadChannels(); await pollStatus();
-                } else {
-                    $('settingsMessage').textContent = 'code accepted; enter your 2-step verification password';
-                }
-            } catch (e) { $('settingsMessage').textContent = e.message; }
-            finally { button.disabled = false; }
-        }
-
-        async function saveSettings() {
-            const button = $('saveSettingsBtn');
-            const message = $('settingsMessage');
-            button.disabled = true;
-            message.textContent = 'saving and connecting…';
-            const body = {
-                api_id: $('apiId').value, api_hash: $('apiHash').value, phone: $('phone').value,
-                tracker_backend: $('trackerBackend').value, sqlite_db: $('sqliteDb').value,
-                supabase_url: $('supabaseUrl').value, supabase_key: $('supabaseKey').value,
-                notify_on_error: $('notifyError').checked, notify_on_complete: $('notifyComplete').checked,
-                fast_telethon_threads: $('fastThreads').value
-            };
-            try {
-                const res = await fetch('/api/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'could not save settings');
-                populateSettings(data.settings);
-                showLogin(data.login_state);
-                $('apiHash').value = ''; $('supabaseKey').value = '';
-                $('settingsMessage').textContent = data.logged_in ? 'saved and connected to Telegram' : data.login_state === 'code' || data.login_state === 'password' ? 'saved; enter the Telegram sign-in details below' : data.login_state === 'phone' ? 'enter your phone number above and save settings to receive a Telegram code' : 'saved; add API ID and hash to connect';
-                if (data.logged_in) { await loadChannels(); await pollStatus(); }
-            } catch (e) { message.textContent = e.message; }
-            finally { button.disabled = false; }
-        }
-
-        async function loadChannels() {
-            try {
-                const res = await fetch('/api/channels');
-                const data = await res.json();
-
-                if (data.channels) {
-                    const opts = data.channels.map(c =>
-                        `<option value="${c.id}">${c.title}${c.members ? ` (${c.members})` : ''}${c.username ? ` @${c.username}` : ''}</option>`
-                    ).join('');
-
-                    const placeholder = '<option value="">— select channel —</option>';
-                    $('sourceSelect').innerHTML = placeholder + opts;
-                    $('destSelect').innerHTML = placeholder + opts;
-                    $('sourceSelect').value = data.source || '';
-                    $('destSelect').value = data.dest || '';
-
-                    if (!jobRunning) {
-                        $('startBtn').disabled = false;
-                    }
-                    $('estimateBtn').disabled = false;
-                }
-            } catch (e) {
-                $('sourceSelect').innerHTML = '<option value="">failed to load</option>';
-                $('destSelect').innerHTML = '<option value="">failed to load</option>';
-            }
-        }
-
-        // -- periodic status poll (fallback when SSE drops) --
-        function startPolling() {
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(pollStatus, 8000);
-        }
-
-        async function pollStatus() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-
-                if (data.logged_in && data.user) {
-                    $('statusDot').classList.add('online');
-                    $('statusText').textContent = `@${data.user.username || data.user.name}`;
-                } else {
-                    $('statusDot').classList.remove('online');
-                    $('statusText').textContent = 'not connected';
-                }
-
-                if (data.tracker) {
-                    $('trackerTotal').textContent = data.tracker.total_cloned;
-                    $('trackerLastRun').textContent = data.tracker.last_run
-                        ? new Date(data.tracker.last_run).toLocaleString()
-                        : 'never';
-                }
-
-                if (data.job && data.job.running) {
-                    if (!jobRunning) {
-                        jobRunning = true;
-                        $('startBtn').disabled = true;
-                        $('stopBtn').disabled = false;
-                        setJobState('running');
-                        connectSSE();
-                    }
-                    if (data.job.last_stats && !evtSource) {
-                        updateStats(data.job.last_stats);
-                    }
-                } else if (jobRunning) {
-                    jobRunning = false;
-                    const finalStats = data.job && data.job.stats;
-                    if (finalStats && finalStats.status === 'error') {
-                        setJobState('error');
-                    } else {
-                        setJobState('done');
-                    }
-                    if (finalStats) updateStats(finalStats);
-                    cleanup();
-                    refreshTracker();
-                }
-            } catch (e) { }
-        }
-
-        // -- clone controls --
-        async function startClone() {
-            const source = $('sourceSelect').value;
-            const dest = $('destSelect').value;
-
-            if (!source || !dest) return alert('pick both channels');
-            if (source === dest) return alert('source and dest must be different');
-
-            $('startBtn').disabled = true;
-            $('stopBtn').disabled = false;
-            $('logFeed').innerHTML = '';
-            logCount = 0;
-
-            try {
-                const res = await fetch('/api/clone/start', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ source, dest, largest_first: $('largestFirstCheck').checked }),
-                });
-
-                const data = await res.json();
-                if (!res.ok) {
-                    alert(data.error);
-                    $('startBtn').disabled = false;
-                    $('stopBtn').disabled = true;
-                    return;
-                }
-
-                jobRunning = true;
-                setJobState('running');
-                connectSSE();
-            } catch (e) {
-                alert('failed to start: ' + e.message);
-                $('startBtn').disabled = false;
-            }
-        }
-
-        async function stopClone() {
-            $('stopBtn').disabled = true;
-            try {
-                await fetch('/api/clone/stop', { method: 'POST' });
-                addLog('stop signal sent', 'fail');
-            } catch (e) {
-                addLog('stop request failed', 'fail');
-            }
-        }
-
-        // -- SSE with auto-reconnect --
-        function connectSSE() {
-            if (sseReconnectTimer) {
-                clearTimeout(sseReconnectTimer);
-                sseReconnectTimer = null;
-            }
-            if (evtSource) evtSource.close();
-
-            evtSource = new EventSource('/api/clone/progress');
-            sseRetries = 0;
-
-            evtSource.onmessage = (e) => {
-                sseRetries = 0;
-                const data = JSON.parse(e.data);
-                if (data.heartbeat) return;
-
-                if (data.error) {
-                    setJobState('error');
-                    addLog(`error: ${data.error}`, 'fail');
-                    jobRunning = false;
-                    cleanup();
-                    return;
-                }
-
-                updateStats(data);
-
-                if (data.current_msg) {
-                    addLog(`msg #${data.current_msg} → cloned`, 'success');
-                }
-
-                if (data.last_error_at && data.last_error_at !== lastErrorAt) {
-                    lastErrorAt = data.last_error_at;
-                    const wait = data.last_error_wait ? ` (next retry in ${Math.round(data.last_error_wait)}s)` : '';
-                    addLog(`retry msg #${data.last_error_msg_id} attempt ${data.last_error_attempt}: ${data.last_error}${wait}`, 'fail');
-                }
-
-                if (data.last_skip_at && data.last_skip_at !== lastSkipAt) {
-                    lastSkipAt = data.last_skip_at;
-                    const size = data.last_skip_size_human || '—';
-                    const limit = data.last_skip_limit_human || '—';
-                    const name = data.last_skip_filename ? ` (${data.last_skip_filename})` : '';
-                    addLog(`skipped msg #${data.last_skip_msg_id}${name} — ${size} > ${limit}`, 'fail');
-                }
-
-                if (data.status === 'retrying' || data.status === 'flood_wait') {
-                    setJobState(data.status === 'flood_wait' ? 'flood_wait' : 'running');
-                }
-
-                if (data.status === 'watching') {
-                    setJobState('watching');
-                    if (lastJobState !== 'watching') {
-                        addLog('watching for new messages...', 'success');
-                    }
-                }
-
-                if (data.status === 'completed' || data.status === 'stopped') {
-                    setJobState(data.status === 'completed' ? 'done' : 'idle');
-                    addLog(data.status === 'completed' ? 'clone complete' : 'clone stopped', 'success');
-                    jobRunning = false;
-                    cleanup();
-                    refreshTracker();
-                }
-            };
-
-            evtSource.onerror = () => {
-                if (!jobRunning) return;
-
-                evtSource.close();
-                evtSource = null;
-                sseRetries++;
-                const delay = Math.min(1000 * Math.pow(2, sseRetries - 1), 15000);
-                addLog(`sse dropped, reconnecting in ${(delay / 1000).toFixed(0)}s...`, 'fail');
-                sseReconnectTimer = setTimeout(() => {
-                    if (jobRunning) connectSSE();
-                }, delay);
-            };
-        }
-
-        function cleanup() {
-            if (sseReconnectTimer) {
-                clearTimeout(sseReconnectTimer);
-                sseReconnectTimer = null;
-            }
-            if (evtSource) { evtSource.close(); evtSource = null; }
-            $('startBtn').disabled = false;
-            $('stopBtn').disabled = true;
-        }
-
-        // -- ui updates --
-        function updateStats(s) {
-            $('statCloned').textContent = s.cloned || 0;
-            $('statSkipped').textContent = s.skipped || 0;
-            $('statSkippedLimit').textContent = s.skipped_over_limit || 0;
-            $('statFailed').textContent = s.failed || 0;
-            $('statTotal').textContent = s.total || 0;
-
-            const processed = s.processed || 0;
-            const total = s.total || 0;
-            const pct = total ? Math.round((processed / total) * 100) : 0;
-            $('progressBar').style.width = pct + '%';
-            $('progressText').textContent = `${processed} / ${total} messages`;
-            $('progressPct').textContent = pct + '%';
-
-            const fp = s.file_progress;
-            const fpEl = $('fileProgress');
-            if (fp && fp.total > 0) {
-                fpEl.classList.add('active');
-                $('filePhase').textContent = fp.phase === 'uploading' ? '↑ uploading' : '↓ downloading';
-                $('filePhase').className = 'file-progress-phase ' + fp.phase;
-                $('fileName').textContent = fp.filename || '—';
-                $('fileSize').textContent = `${fp.current_human} / ${fp.total_human}`;
-                $('fileSpeed').textContent = fp.speed_human || '—';
-                const filePct = Math.round((fp.current / fp.total) * 100);
-                $('fileBar').style.width = filePct + '%';
-                $('fileBar').className = 'file-bar-inner ' + fp.phase;
-            } else {
-                fpEl.classList.remove('active');
-            }
-
-            if (s.last_error) {
-                const wait = s.last_error_wait ? ` | next retry in ${Math.round(s.last_error_wait)}s` : '';
-                $('lastError').textContent = `msg #${s.last_error_msg_id} attempt ${s.last_error_attempt} — ${s.last_error}${wait}`;
-                $('lastError').classList.remove('muted');
-            } else {
-                $('lastError').textContent = 'no errors';
-                $('lastError').classList.add('muted');
-            }
-        }
-
-        function setJobState(state) {
-            const el = $('jobStatus');
-            el.className = 'job-status ' + (state === 'running' || state === 'watching' ? '' : state === 'done' ? 'done' : state === 'error' ? 'error' : 'idle');
-            const labels = { running: 'cloning...', watching: 'live sync', done: 'complete', idle: 'idle', error: 'error', stopped: 'stopped', flood_wait: 'flood wait...' };
-            $('jobStatusText').textContent = labels[state] || state;
-            lastJobState = state;
-        }
-
-        function addLog(text, cls) {
-            const entry = document.createElement('div');
-            entry.className = `entry ${cls || ''}`;
-            entry.textContent = text;
-            const feed = $('logFeed');
-            if (feed.firstChild) {
-                feed.insertBefore(entry, feed.firstChild);
-            } else {
-                feed.appendChild(entry);
-            }
-            logCount++;
-            if (logCount > 200 && feed.lastChild) feed.removeChild(feed.lastChild);
-        }
-
-        async function refreshTracker() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-                if (data.tracker) {
-                    $('trackerTotal').textContent = data.tracker.total_cloned;
-                    $('trackerLastRun').textContent = data.tracker.last_run
-                        ? new Date(data.tracker.last_run).toLocaleString()
-                        : 'never';
-                }
-            } catch (e) { }
-        }
-
-        async function estimateSize() {
-            const channelId = $('sourceSelect').value;
-            if (!channelId) return alert('pick a source channel first');
-
-            const btn = $('estimateBtn');
-            const resultEl = $('sizeResult');
-
-            btn.disabled = true;
-            btn.textContent = 'scanning...';
-            resultEl.classList.remove('active');
-
-            try {
-                const res = await fetch(`/api/channel/size?channel_id=${encodeURIComponent(channelId)}`);
-                const data = await res.json();
-
-                if (data.error) {
-                    resultEl.innerHTML = `<div style="color: var(--red); font-size: 0.8rem;">${data.error}</div>`;
-                    resultEl.classList.add('active');
-                    return;
-                }
-
-                let breakdownHTML = '';
-                const order = ['video', 'document', 'photo', 'audio', 'voice', 'video_note', 'sticker', 'gif', 'text'];
-                const types = Object.keys(data.breakdown).sort((a, b) => {
-                    const ai = order.indexOf(a), bi = order.indexOf(b);
-                    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-                });
-
-                for (const t of types) {
-                    const info = data.breakdown[t];
-                    breakdownHTML += `<span class="type-label">${t}</span>`;
-                    breakdownHTML += `<span class="type-count">${info.count}</span>`;
-                    breakdownHTML += `<span class="type-size">${info.size_human || '—'}</span>`;
-                }
-
-                resultEl.innerHTML = `
-                    <div class="size-result-header">
-                        <span class="size-result-title">${data.channel_title} — ${data.total_messages} messages</span>
-                        <span class="size-result-total">${data.total_media_size_human}</span>
-                    </div>
-                    <div class="size-breakdown">${breakdownHTML}</div>
-                `;
-                resultEl.classList.add('active');
-            } catch (e) {
-                resultEl.innerHTML = `<div style="color: var(--red); font-size: 0.8rem;">failed: ${e.message}</div>`;
-                resultEl.classList.add('active');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'estimate channel size';
-            }
-        }
-
-        init();
-    </script>
+  <dialog id="picker" aria-labelledby="pickTitle">
+    <div class="line"><h2 id="pickTitle">Choose channel</h2>{{ close() }}</div>
+    <input id="search" type="search" aria-label="Search channels" placeholder="Search by name or username" autofocus>
+    <div id="channels"></div>
+  </dialog>
+  <dialog id="sizeDialog" aria-labelledby="sizeTitle">
+    <div class="line"><h2 id="sizeTitle">Channel size</h2>{{ close() }}</div>
+    <p id="sizeSummary"></p>
+    <table><thead><tr><th>Media</th><th>Messages</th><th>Size</th></tr></thead><tbody id="breakdown"></tbody></table>
+  </dialog>
+  <dialog id="preferences" aria-labelledby="settingsTitle">
+    <div class="line"><h2 id="settingsTitle">Settings</h2>{{ close() }}</div>
+    {% if demo %}
+    <p>This demo uses fictional channels and keeps changes in memory. Run the regular app to connect Telegram and configure storage.</p>
+    {% else %}
+    <form id="settingsForm">
+      <fieldset>
+        <legend>Telegram account</legend>
+        <p>Get your credentials at <a target="_blank" rel="noreferrer" href="https://my.telegram.org">my.telegram.org</a>. This device stores your settings and session.</p>
+        <label>API ID<input name="api_id" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="12345678" required></label>
+        <label>API hash<input name="api_hash" type="password" autocomplete="new-password"></label>
+        <label>Phone number<input type="tel" name="phone" placeholder="+1 555 010 0000" autocomplete="tel"></label>
+      </fieldset>
+      <details id="advanced"><summary>Storage and notifications</summary>
+        <label>Tracker storage<select name="tracker_backend"><option value="json">JSON file</option><option value="sqlite">SQLite</option><option value="supabase">Supabase</option></select></label>
+        <label id="sqlite">Database path<input name="sqlite_db" placeholder="Default database path"></label>
+        <div id="supabase">
+          <label>Supabase URL<input name="supabase_url" type="url"></label>
+          <label>Supabase key<input name="supabase_key" type="password" autocomplete="new-password"></label>
+        </div>
+        <label>Parallel transfers<input name="fast_telethon_threads" min="1" type="number" placeholder="Automatic"></label>
+        <label class="check"><input name="notify_on_error" type="checkbox">Notify me on errors</label>
+        <label class="check"><input name="notify_on_complete" type="checkbox">Notify me when a clone ends</label>
+      </details>
+      <button class="primary" id="save">Save and connect</button>
+    </form>
+    <form id="loginForm" hidden>
+      <label id="codeLabel">Telegram login code<input name="code" inputmode="numeric" autocomplete="one-time-code"></label>
+      <label id="passwordLabel">Two-step verification password<input name="password" type="password" autocomplete="current-password"></label>
+      <div class="line"><button type="button" id="edit">Edit settings</button><button class="primary">Verify</button></div>
+    </form>
+    <p class="error" id="settingsError" role="alert"></p>
+    {% endif %}
+  </dialog>
 </body>
-
 </html>

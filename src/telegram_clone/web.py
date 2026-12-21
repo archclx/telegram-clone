@@ -10,14 +10,15 @@ import signal
 import threading
 from queue import Queue, Empty
 
-from flask import Flask, render_template, request, jsonify, Response
+from flask import request, jsonify, Response
 
 from telethon import TelegramClient
 from telethon.errors import SessionPasswordNeededError
 from telethon.tl.types import Channel
 
 import config
-from config import BASE_DIR, SESSION_FILE, WEB_HOST, WEB_PORT
+from panel import create_panel
+from config import SESSION_FILE, WEB_HOST, WEB_PORT
 from tracker import create_tracker
 from cloner import clone_channel, _file_size_from_message, _media_type, _human_size
 
@@ -29,12 +30,7 @@ logging.basicConfig(
 logging.getLogger("telethon").setLevel(logging.WARNING)
 log = logging.getLogger("web")
 
-app = Flask(
-    __name__,
-    static_folder=str(BASE_DIR.parent.parent / "assets"),
-    static_url_path="/assets",
-    template_folder=str(BASE_DIR.parent.parent / "templates"),
-)
+app = create_panel()
 
 
 # -- telethon client lifecycle --
@@ -56,6 +52,11 @@ def _run_async(coro):
     return asyncio.run_coroutine_threadsafe(coro, _loop).result()
 
 
+async def _disconnect(client):
+    # Telethon chooses its disconnect behavior using the calling thread's loop.
+    await client.disconnect()
+
+
 def _start_telethon():
     """boot the asyncio loop + telethon client in a daemon thread."""
     global _loop, _client, _thread, _login_code_hash, _login_state
@@ -70,9 +71,12 @@ def _start_telethon():
         _thread = threading.Thread(target=_worker, daemon=True)
         _thread.start()
 
-    _client = TelegramClient(SESSION_FILE, config.API_ID, config.API_HASH, loop=_loop)
+    async def connect():
+        client = TelegramClient(SESSION_FILE, config.API_ID, config.API_HASH)
+        await client.connect()
+        return client
 
-    _run_async(_client.connect())
+    _client = _run_async(connect())
     if _run_async(_client.is_user_authorized()):
         me = _run_async(_client.get_me())
         _login_state = None
@@ -91,7 +95,7 @@ def _start_telethon():
 async def _notify_self(text: str):
     """send a message to Saved Messages so the user knows what happened."""
     try:
-        await _client.send_message("me", f"**[rogue-helix]** {text}")
+        await _client.send_message("me", f"**[Telegram Clone]** {text}")
     except Exception as e:
         log.error(f"failed to send self-notification: {e}")
 
@@ -108,31 +112,28 @@ def _broadcast_progress(stats: dict):
 
 # -- routes --
 
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-
 @app.route("/api/status")
 def api_status():
-    if _client is None:
-        return jsonify({"logged_in": False, "user": None, "job": _current_job,
-                        "tracker": create_tracker().get_stats(),
-                        "settings": config.public_settings(), "login_state": _login_state})
-    try:
-        me = _run_async(_client.get_me())
-        logged_in = True
-        user_info = {"name": me.first_name, "username": me.username}
-    except Exception:
-        logged_in = False
-        user_info = None
+    user_info = None
+    if _client is not None and _login_state is None:
+        try:
+            me = _run_async(_client.get_me())
+            if me:
+                user_info = {"name": me.first_name, "username": me.username}
+        except Exception:
+            log.warning("Could not read Telegram account details")
 
-    tracker = create_tracker()
+    try:
+        tracker = create_tracker().get_stats()
+    except Exception:
+        # Keep settings reachable when a configured tracker is unavailable.
+        log.exception("Failed to read tracker")
+        tracker = None
     return jsonify({
-        "logged_in": logged_in,
+        "logged_in": user_info is not None,
         "user": user_info,
         "job": _current_job,
-        "tracker": tracker.get_stats(),
+        "tracker": tracker,
         "settings": config.public_settings(),
         "login_state": _login_state,
     })
@@ -153,8 +154,7 @@ def api_settings():
         if not values.get(secret):
             values[secret] = current[secret]
     try:
-        if str(values.get("api_id", current["api_id"])):
-            values["api_id"] = int(values.get("api_id", current["api_id"]))
+        values["api_id"] = int(values.get("api_id", current["api_id"]) or 0)
         if values.get("tracker_backend", current["tracker_backend"]) not in ("json", "sqlite", "supabase"):
             raise ValueError("tracker backend must be json, sqlite, or supabase")
         backend = values.get("tracker_backend", current["tracker_backend"])
@@ -170,7 +170,7 @@ def api_settings():
     config.apply_settings(merged)
     try:
         if _client is not None:
-            _run_async(_client.disconnect())
+            _run_async(_disconnect(_client))
             _client = None
         _login_state = None
         _login_code_hash = None
@@ -301,6 +301,9 @@ def api_clone_start():
         if _current_job["running"]:
             return jsonify({"error": "a clone job is already running"}), 409
 
+        if _client is None or _login_state is not None:
+            return jsonify({"error": "Connect to Telegram first."}), 409
+
         data = request.get_json(force=True)
         source = data.get("source")
         dest = data.get("dest")
@@ -321,6 +324,8 @@ def api_clone_start():
 
         _current_job["running"] = True
         _current_job["stats"] = None
+        _current_job["last_stats"] = None
+        _current_job["largest_first"] = largest_first
         _stop_event = asyncio.Event()
 
     def _run_clone():
@@ -432,7 +437,10 @@ for _sig in (signal.SIGINT, signal.SIGTERM):
 
 with app.app_context():
     if config.API_ID and config.API_HASH:
-        _start_telethon()
+        try:
+            _start_telethon()
+        except Exception:
+            log.exception("Could not connect at startup. Check the saved settings.")
     else:
         log.warning("API_ID/API_HASH not set — telethon won't connect")
 
