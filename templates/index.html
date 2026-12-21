@@ -23,7 +23,7 @@
   <header>
     <div class="wrap bar">
       <div class="brand"><img src="/assets/logo-mark.svg" width="35" height="35" alt="">Telegram Clone</div>
-      {% if demo %}<span class="demo">Demo</span>{% endif %}
+      {% if demo and not recording %}<span class="demo">Demo</span>{% endif %}
       <span id="account" class="status">Connecting…</span>
       <button id="settings" aria-label="Settings">{{ icon('gear') }}<span>Settings</span></button>
     </div>

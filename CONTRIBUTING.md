@@ -16,6 +16,8 @@ uv run src/telegram_clone/demo.py
 
 Open [the demo](http://127.0.0.1:5050) and sign in as Alex. Restart the demo process to reset the fictional account. The demo and real panel share the HTML, CSS and JavaScript. The demo has its own routes and never needs credentials.
 
+For recordings, start a fresh process with `uv run src/telegram_clone/demo.py --record`. It opens directly in the workspace. Keep the viewport fixed for the entire walkthrough.
+
 ## Pull requests
 
 - Branch from the latest `main` and keep the change focused. Use short imperative commit messages.
