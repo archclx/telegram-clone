@@ -3,8 +3,7 @@
 .SYNOPSIS
     one-click installer for telegram-clone on windows
 .DESCRIPTION
-    downloads git if missing, clones the repo, and launches the web settings panel
-    via a tui-ish prompt, installs uv + deps, and fires up main.py
+    Checks Git, Python and uv, updates the checkout and starts the local panel.
 #>
 
 Set-StrictMode -Version Latest
@@ -160,7 +159,7 @@ function Ensure-Uv {
 # ── step 3: clone ─────────────────────────────────────────────────────────────
 
 function Clone-Repo {
-    $repoUrl  = "https://github.com/kntjspr/telegram-clone"
+    $repoUrl  = "https://github.com/archclx/telegram-clone"
     $repoName = "telegram-clone"
     $target   = Join-Path $env:USERPROFILE $repoName
 
@@ -169,63 +168,27 @@ function Clone-Repo {
     if (Test-Path $target) {
         Write-Ok "repo already exists at $target — pulling latest..."
         Push-Location $target
-        git pull --ff-only
+        git pull --ff-only | Out-Host
+        $pullCode = $LASTEXITCODE
         Pop-Location
+        if ($pullCode -ne 0) { Pause-OnError "Could not update $target" }
     } else {
-        git clone $repoUrl $target
+        git clone $repoUrl $target | Out-Host
+        if ($LASTEXITCODE -ne 0) { Pause-OnError "Could not clone $repoUrl" }
         Write-Ok "cloned to $target"
     }
 
     return $target
 }
 
-# ── step 4: tui env setup ─────────────────────────────────────────────────────
-
-function Read-Field([string]$label, [string]$hint, [string]$default = "", [bool]$secret = $false) {
-    Write-Host ""
-    Write-Host "  $label" -ForegroundColor Cyan -NoNewline
-
-    if ($hint)    { Write-Host "  ($hint)" -ForegroundColor DarkGray -NoNewline }
-    if ($default) { Write-Host "  [default: $default]" -ForegroundColor DarkGray -NoNewline }
-
-    Write-Host ""
-    Write-Host "  > " -ForegroundColor White -NoNewline
-
-    if ($secret) {
-        $secStr = Read-Host -AsSecureString
-        $val    = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
-                      [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secStr))
-    } else {
-        $val = Read-Host
-    }
-
-    if ([string]::IsNullOrWhiteSpace($val) -and $default) { $val = $default }
-    return $val
-}
-
-function Read-Choice([string]$label, [string[]]$options, [string]$default) {
-    Write-Host ""
-    Write-Host "  $label" -ForegroundColor Cyan
-    for ($i = 0; $i -lt $options.Length; $i++) {
-        $marker = if ($options[$i] -eq $default) { "●" } else { "○" }
-        Write-Host "    $marker  $($i+1). $($options[$i])" -ForegroundColor White
-    }
-    Write-Host ""
-    Write-Host "  pick [1-$($options.Length)] (enter = $default): " -ForegroundColor White -NoNewline
-    $raw = Read-Host
-    if ([string]::IsNullOrWhiteSpace($raw)) { return $default }
-    $idx = [int]$raw - 1
-    if ($idx -ge 0 -and $idx -lt $options.Length) { return $options[$idx] }
-    return $default
-}
-
-# ── step 5: install deps + run ────────────────────────────────────────────────
+# ── step 4: install deps + run ────────────────────────────────────────────────
 
 function Install-And-Run([string]$repoPath) {
     Push-Location $repoPath
 
     Write-Step "syncing dependencies (uv sync)..."
-    uv sync
+    uv sync --frozen
+    if ($LASTEXITCODE -ne 0) { Pause-OnError "Could not install dependencies" }
 
     Write-Ok "all dependencies installed"
     Write-Host ""
