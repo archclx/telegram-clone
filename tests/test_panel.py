@@ -1,0 +1,69 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/telegram_clone"))
+
+from demo import create_demo
+
+
+class DemoTests(unittest.TestCase):
+    def setUp(self):
+        self.client = create_demo().test_client()
+
+    def test_demo_is_isolated(self):
+        self.assertFalse(self.client.get("/api/status").json["logged_in"])
+        self.assertEqual(self.client.post("/api/settings", json={}).status_code, 404)
+        self.client.post("/api/login")
+        self.assertFalse(create_demo().test_client().get("/api/status").json["logged_in"])
+
+    def test_demo_transfer_and_live_sync(self):
+        self.client.post("/api/login")
+        channels = self.client.get("/api/channels").json["channels"]
+        source, dest = [str(c["id"]) for c in channels[:2]]
+        job = {"source": source, "dest": dest}
+        self.assertEqual(self.client.post("/api/clone/start", json=job).status_code, 200)
+        self.assertEqual(self.client.post("/api/clone/start", json=job).status_code, 409)
+        with self.client.get("/api/clone/progress") as res:
+            event = json.loads(next(res.response).decode().removeprefix("data: "))
+            self.assertEqual(event["status"], "running")
+        with patch("demo.time.monotonic", return_value=10**12):
+            stats = self.client.get("/api/status").json["job"]["last_stats"]
+            self.assertEqual(stats["status"], "watching")
+            self.assertEqual(stats["total"], stats["cloned"] + stats["skipped"])
+        self.client.post("/api/clone/stop")
+        job = self.client.get("/api/status").json["job"]
+        self.assertFalse(job["running"])
+        self.assertEqual(job["stats"]["status"], "stopped")
+
+
+class PanelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Never boot the real client or load a developer's settings in tests.
+        with patch.object(Path, "open", side_effect=FileNotFoundError):
+            import config
+        import web
+        cls.web = web
+        cls.client = web.app.test_client()
+
+    def test_requires_connection(self):
+        self.assertEqual(self.client.post("/api/clone/start", json={}).status_code, 409)
+
+    def test_no_self_clone(self):
+        with patch.object(self.web, "_client", object()):
+            res = self.client.post("/api/clone/start", json={"source": 9, "dest": "9"})
+            self.assertEqual(res.status_code, 400)
+
+    def test_settings_mask_secrets(self):
+        with patch.dict(self.web.config._settings, api_hash="sample", supabase_key="test"):
+            data = self.client.get("/api/settings").json
+            for key in ("api_hash", "supabase_key"):
+                self.assertTrue(data[key + "_set"])
+                self.assertEqual(data[key], "")
+
+    def test_settings_locked_while_running(self):
+        with patch.dict(self.web._current_job, running=True):
+            self.assertEqual(self.client.post("/api/settings", json={}).status_code, 409)
