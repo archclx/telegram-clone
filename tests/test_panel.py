@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/telegram_clone"))
 
+from avatars import avatar_url
 from demo import create_demo
 
 
@@ -27,6 +28,24 @@ class DemoTests(unittest.TestCase):
         self.assertNotIn('class="demo"', client.get("/").text)
         self.assertIn('class="demo"', self.client.get("/").text)
         self.assertFalse(self.client.get("/api/status").json["logged_in"])
+
+    def test_avatars_are_local_stable_and_specific_to_each_identity(self):
+        client = create_demo(recording=True).test_client()
+        user = client.get("/api/status").json["user"]
+        channels = client.get("/api/channels").json["channels"]
+        urls = [item["avatar"] for item in [user, *channels]]
+        self.assertEqual(len(set(urls)), len(urls))
+        self.assertNotEqual(avatar_url("channel", 1), avatar_url("account", 1))
+        for url in urls:
+            self.assertRegex(url, r"^/avatars/(channel|account)/[a-f0-9]{16}\.svg$")
+            image = client.get(url)
+            self.assertEqual(image.mimetype, "image/svg+xml")
+            self.assertTrue(image.cache_control.private)
+            self.assertIn("DiceBear", image.text)
+            self.assertNotIn("<text", image.text)
+            self.assertEqual(image.data, client.get(url).data)
+        self.assertEqual(client.get("/avatars/channel/invalid.svg").status_code, 404)
+        self.assertEqual(client.get("/avatars/initials/1234567812345678.svg").status_code, 404)
 
     def test_demo_transfer_and_live_sync(self):
         self.client.post("/api/login")

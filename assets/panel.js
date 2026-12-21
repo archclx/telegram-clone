@@ -66,8 +66,11 @@ document.querySelectorAll("[data-close]").forEach(button => {
 function describe(button, channel) {
   const avatar = button.querySelector(".avatar");
   const name = channel.title || String(channel.id);
-  avatar.textContent = name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join("").toUpperCase();
-  avatar.dataset.tone = Math.abs(channel.id) % 4;
+  const image = new Image(44, 44);
+  image.alt = "";
+  image.loading = "lazy";
+  image.src = channel.avatar;
+  avatar.replaceChildren(image);
   button.querySelector("strong").textContent = name;
   button.querySelector("small").textContent = [
     channel.username ? "@" + channel.username : "Private",
@@ -274,7 +277,12 @@ async function sync() {
     $("welcome").hidden = connected || running;
     $("tracker").hidden = !connected;
     text("account", data.user?.username ? "@" + data.user.username : data.user?.name || "Disconnected");
-    $("account").dataset.color = connected ? "green" : "";
+    $("settings").setAttribute("aria-label", "Settings · " + $("account").textContent);
+    $("profile").dataset.color = connected ? "green" : "";
+    $("portrait").hidden = !data.user?.avatar;
+    if (data.user?.avatar && $("portrait").getAttribute("src") !== data.user.avatar) {
+      $("portrait").src = data.user.avatar;
+    }
     if (!demo) $("connect").firstChild.textContent = loginState ? "Continue sign-in" : "Connect Telegram";
     if ($("error").textContent.endsWith("Retrying…")) text("error", "");
     if (data.tracker) {
@@ -300,7 +308,9 @@ async function sync() {
   } catch (e) {
     if (version === revision) {
       text("account", "Offline");
-      $("account").dataset.color = "red";
+      $("settings").setAttribute("aria-label", "Settings · Offline");
+      $("profile").dataset.color = "red";
+      $("portrait").hidden = true;
       text("error", e.message + " Retrying…");
     }
   } finally {

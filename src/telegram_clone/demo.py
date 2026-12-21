@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 
 from flask import Response, request
 
+from avatars import avatar_url
 from panel import create_panel
 
 CHANNELS = [
@@ -56,7 +57,7 @@ def create_demo(*, recording=False):
         stats = snapshot()
         return {
             "logged_in": connected,
-            "user": {"name": "Alex", "username": None} if connected else None,
+            "user": {"name": "Alex", "username": None, "avatar": avatar_url("account", 1)} if connected else None,
             "settings": settings, "login_state": None,
             "tracker": {"total_cloned": 8412 + (stats or {}).get("cloned", 0),
                         "last_run": datetime.now(timezone.utc).isoformat() if stats else None},
@@ -72,7 +73,7 @@ def create_demo(*, recording=False):
 
     @app.get("/api/channels")
     def channels():
-        return {"channels": CHANNELS, "source": settings["source_channel"],
+        return {"channels": [dict(c, avatar=avatar_url("channel", c["id"])) for c in CHANNELS], "source": settings["source_channel"],
                 "dest": settings["dest_channel"]}
 
     @app.get("/api/channel/size")

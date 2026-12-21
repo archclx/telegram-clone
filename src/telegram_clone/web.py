@@ -17,6 +17,7 @@ from telethon.errors import SessionPasswordNeededError
 from telethon.tl.types import Channel
 
 import config
+from avatars import avatar_url
 from panel import create_panel
 from config import SESSION_FILE, WEB_HOST, WEB_PORT
 from tracker import create_tracker
@@ -119,7 +120,10 @@ def api_status():
         try:
             me = _run_async(_client.get_me())
             if me:
-                user_info = {"name": me.first_name, "username": me.username}
+                user_info = {
+                    "name": me.first_name, "username": me.username,
+                    "avatar": avatar_url("account", me.id),
+                }
         except Exception:
             log.warning("Could not read Telegram account details")
 
@@ -224,6 +228,7 @@ def api_channels():
             if isinstance(dialog.entity, Channel):
                 channels.append({
                     "id": dialog.entity.id,
+                    "avatar": avatar_url("channel", dialog.entity.id),
                     "title": dialog.name,
                     "members": dialog.entity.participants_count,
                     "username": getattr(dialog.entity, "username", None),
