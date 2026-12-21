@@ -19,6 +19,15 @@ class DemoTests(unittest.TestCase):
         self.client.post("/api/login")
         self.assertFalse(create_demo().test_client().get("/api/status").json["logged_in"])
 
+    def test_recording_starts_in_the_workspace(self):
+        client = create_demo(recording=True).test_client()
+        status = client.get("/api/status").json
+        self.assertTrue(status["logged_in"])
+        self.assertIsNone(status["user"]["username"])
+        self.assertNotIn('class="demo"', client.get("/").text)
+        self.assertIn('class="demo"', self.client.get("/").text)
+        self.assertFalse(self.client.get("/api/status").json["logged_in"])
+
     def test_demo_transfer_and_live_sync(self):
         self.client.post("/api/login")
         channels = self.client.get("/api/channels").json["channels"]

@@ -1,5 +1,6 @@
 """Run a fictional, in-memory transfer on localhost without opening user files."""
 
+import argparse
 import json
 import time
 from datetime import datetime, timezone
@@ -23,13 +24,14 @@ BREAKDOWN = {
 TOTAL = sum(item["count"] for item in BREAKDOWN.values())
 
 
-def create_demo():
+def create_demo(*, recording=False):
     app = create_panel(demo=True)
+    app.jinja_env.globals["recording"] = recording
     settings = {"tracker_backend": "json", "notify_on_complete": True,
                 "notify_on_error": True, "source_channel": "", "dest_channel": ""}
     started = None
     stopped = None
-    connected = False
+    connected = recording
 
     def snapshot():
         if started is None:
@@ -54,7 +56,7 @@ def create_demo():
         stats = snapshot()
         return {
             "logged_in": connected,
-            "user": {"name": "Alex", "username": "alex_demo"} if connected else None,
+            "user": {"name": "Alex", "username": None} if connected else None,
             "settings": settings, "login_state": None,
             "tracker": {"total_cloned": 8412 + (stats or {}).get("cloned", 0),
                         "last_run": datetime.now(timezone.utc).isoformat() if stats else None},
@@ -111,4 +113,7 @@ def create_demo():
 
 
 if __name__ == "__main__":
-    create_demo().run(host="127.0.0.1", port=5050, load_dotenv=False)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record", action="store_true", help="Open directly in the channel workspace")
+    args = parser.parse_args()
+    create_demo(recording=args.record).run(host="127.0.0.1", port=5050, load_dotenv=False)

@@ -32,8 +32,6 @@ uv run src/telegram_clone/main.py
 
 Open [the local panel](http://127.0.0.1:5000). Keep the terminal open while the transfer runs.
 
-**Try it offline** by running `uv run src/telegram_clone/demo.py` and opening [the demo](http://127.0.0.1:5050). Choose **Sign in as Alex** to explore fictional channels. The demo keeps its state in memory and never connects to Telegram.
-
 ### Windows installer
 
 Download and review [install.ps1](install.ps1). From the folder where you saved it, run `.\install.ps1` in PowerShell. It checks for Git, Python and uv, downloads missing tools, and launches the panel from `$HOME\telegram-clone`.
@@ -46,6 +44,8 @@ Download and review [install.ps1](install.ps1). From the folder where you saved 
 4. Check the direction and select **Start clone**. After processing the history, the app watches for new messages until you choose **Stop clone**.
 
 ![Transfer progress, file speed and recent activity](docs/screenshots/transfer.png)
+
+<sub>The screenshots and walkthrough use fictional channels and simulated transfers.</sub>
 
 The tracker identifies each message by its **source channel and message ID**. Changing only the destination will still skip messages copied earlier. Use a separate tracker, such as a new SQLite database, to copy the same history to a second destination.
 

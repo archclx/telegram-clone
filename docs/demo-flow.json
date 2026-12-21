@@ -2,8 +2,6 @@
   "url": "http://127.0.0.1:5050",
   "viewport": [1280, 800],
   "steps": [
-    {"caption": "Sign in with the offline demo account"},
-    {"click": "#connect"},
     {"caption": "Choose the channel to copy from"},
     {"click": "#source"},
     {"type": ["#search", "Field"]},
