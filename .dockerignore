@@ -1,0 +1,10 @@
+*
+!pyproject.toml
+!uv.lock
+!src/
+src/*
+!src/telegram_clone/
+src/telegram_clone/*
+!src/telegram_clone/*.py
+!templates/
+!assets/

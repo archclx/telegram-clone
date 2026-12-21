@@ -84,5 +84,5 @@ apply_settings(_settings)
 SESSION_FILE = str(BASE_DIR / "rogue_helix")
 TRACKER_FILE = str(BASE_DIR / "clone_tracker.json")
 DOWNLOAD_DIR = str(BASE_DIR / "downloads")
-WEB_HOST = "0.0.0.0"
+WEB_HOST = os.getenv("WEB_HOST", "127.0.0.1")
 WEB_PORT = 5000

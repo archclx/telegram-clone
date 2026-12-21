@@ -111,4 +111,4 @@ def create_demo():
 
 
 if __name__ == "__main__":
-    create_demo().run(host="127.0.0.1", port=5050)
+    create_demo().run(host="127.0.0.1", port=5050, load_dotenv=False)

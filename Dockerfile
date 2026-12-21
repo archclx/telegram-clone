@@ -10,9 +10,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY src/ ./src/
 COPY templates/ ./templates/
+COPY assets/ ./assets/
 
 # Sync dependencies and compile bytecode
 RUN uv sync --frozen --no-dev
 
 # Ensure the entrypoint is run using uv
+ENV WEB_HOST=0.0.0.0
 CMD ["uv", "run", "src/telegram_clone/main.py"]
