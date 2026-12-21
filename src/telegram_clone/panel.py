@@ -4,6 +4,8 @@ from pathlib import Path
 
 from flask import Flask, render_template
 
+from avatars import avatars
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -13,6 +15,8 @@ def create_panel(*, demo=False):
         static_folder=str(ROOT / "assets"),
         template_folder=str(ROOT / "templates"),
     )
+
+    app.register_blueprint(avatars)
 
     @app.get("/")
     def index():
