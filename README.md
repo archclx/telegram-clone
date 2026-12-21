@@ -6,10 +6,10 @@ Telegram Clone lets channel admins copy messages and media between Telegram chan
 [![CI](https://github.com/archclx/telegram-clone/actions/workflows/ci.yml/badge.svg)](https://github.com/archclx/telegram-clone/actions/workflows/ci.yml)
 [![Docker](https://github.com/archclx/telegram-clone/actions/workflows/docker.yml/badge.svg)](https://github.com/archclx/telegram-clone/actions/workflows/docker.yml)
 
+**[★ Star Telegram Clone on GitHub](https://github.com/archclx/telegram-clone)** if it helps you manage your channels.
+
 <p align="center"><img src="docs/demo.gif" alt="Choosing two channels, estimating media size, copying history and stopping live sync" width="900"></p>
 <p align="center"><a href="docs/demo.mp4">Watch the captioned walkthrough (MP4)</a> · <a href="docs/screenshots/mobile.png">Mobile view</a></p>
-
-If Telegram Clone is useful to you, [star it on GitHub](https://github.com/archclx/telegram-clone) so more people find it.
 
 ## Features
 
