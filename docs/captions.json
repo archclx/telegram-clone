@@ -1,30 +1,26 @@
 [
   {
-    "t": 2,
-    "text": "Sign in with the offline demo account"
-  },
-  {
-    "t": 4.92,
+    "t": 2.0,
     "text": "Choose the channel to copy from"
   },
   {
-    "t": 8.7,
+    "t": 6.64,
     "text": "Select a destination you can post to"
   },
   {
-    "t": 11.26,
+    "t": 9.12,
     "text": "Check the size of the source channel"
   },
   {
-    "t": 14.51,
+    "t": 12.36,
     "text": "Start copying the channel history"
   },
   {
-    "t": 18.66,
+    "t": 16.52,
     "text": "Follow file transfers and message counts"
   },
   {
-    "t": 26.85,
+    "t": 25.68,
     "text": "Keep syncing new posts until you stop the clone"
   }
 ]
