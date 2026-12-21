@@ -1,111 +1,91 @@
-# Telegram Clone
+<p align="center"><img src="docs/banner.png" alt="Telegram Clone" width="100%"></p>
 
-![CI](https://github.com/kntjspr/telegram-clone/actions/workflows/ci.yml/badge.svg)
-![Docker](https://github.com/kntjspr/telegram-clone/actions/workflows/docker.yml/badge.svg)
+Telegram Clone lets channel admins copy messages and media between Telegram channels and keep new posts in sync from a local web panel or terminal.
 
-A tool to clone Telegram channels, tracking cloned messages, files and media and providing a web interface.
+[![MIT](https://img.shields.io/badge/license-MIT-215bef)](LICENSE)
+[![CI](https://github.com/archclx/telegram-clone/actions/workflows/ci.yml/badge.svg)](https://github.com/archclx/telegram-clone/actions/workflows/ci.yml)
+[![Docker](https://github.com/archclx/telegram-clone/actions/workflows/docker.yml/badge.svg)](https://github.com/archclx/telegram-clone/actions/workflows/docker.yml)
 
-![Web Interface](assets/screenshot.png)
+<p align="center"><img src="docs/demo.gif" alt="Choosing two channels, estimating media size, copying history and stopping live sync" width="900"></p>
+<p align="center"><a href="docs/demo.mp4">Watch the captioned walkthrough (MP4)</a> · <a href="docs/screenshots/mobile.png">Mobile view</a></p>
 
+If Telegram Clone is useful to you, [star it on GitHub](https://github.com/archclx/telegram-clone) so more people find it.
 
-## Windows Quickstart
+## Features
 
-No git, no python, no setup -- just paste this into PowerShell and follow the prompts.
+- Search channels by title, username or ID.
+- Estimate how much media a channel contains before you start.
+- Copy the oldest posts first or prioritize large files.
+- Follow uploads, downloads, skipped messages and retries as they happen.
+- Resume a transfer using the saved record of copied messages.
 
-**Step 1** -- allow script execution (one-time, safe to run):
+## Quick start
 
-```powershell
-Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-```
+Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands.
 
-**Step 2** -- download and run the installer:
-
-```powershell
-irm https://raw.githubusercontent.com/kntjspr/telegram-clone/main/install.ps1 | iex
-```
-
-The script will:
-- install git if missing (via winget or direct download)
-- install python 3.12+ and uv if missing
-- clone this repo to `~/telegram-clone`
-- launch the web interface so you can enter credentials and settings in the browser
-- install all dependencies and launch the web interface at `http://localhost:5000`
-
-
-## Manual Installation
-
-`uv` installation docs: https://docs.astral.sh/uv/getting-started/installation/
-
-Using `uv`:
-```bash
-uv sync
-```
-
-Launch the web interface and enter your Telegram API credentials in the Settings panel. Settings are saved locally to `src/telegram_clone/settings.json`; no `.env` file is needed. Keep this file private because it contains your Telegram API hash and other settings.
-
-## Usage
-
-By default, the application runs the web interface.
-
-```bash
+```sh
+git clone https://github.com/archclx/telegram-clone.git
+cd telegram-clone
+uv sync --frozen
 uv run src/telegram_clone/main.py
 ```
 
-Open the web panel at `http://localhost:5000` and enter your Telegram API credentials in Settings. Settings, Telegram login session, downloaded media, and clone tracking data are stored under `src/telegram_clone/` (downloads and JSON tracking data are created as needed).
+Open [the local panel](http://127.0.0.1:5000). Keep the terminal open while the transfer runs.
 
-If you prefer the command-line interface, pass the `--cli` flag.
+**Try it offline** by running `uv run src/telegram_clone/demo.py` and opening [the demo](http://127.0.0.1:5050). Choose **Sign in as Alex** to explore fictional channels. The demo keeps its state in memory and never connects to Telegram.
 
-```bash
+### Windows installer
+
+Download and review [install.ps1](install.ps1). From the folder where you saved it, run `.\install.ps1` in PowerShell. It checks for Git, Python and uv, downloads missing tools, and launches the panel from `$HOME\telegram-clone`.
+
+## Copy a channel
+
+1. Choose **Connect Telegram**. Enter your API ID and hash from [my.telegram.org](https://my.telegram.org), then your phone number with country code.
+2. Select **Save and connect**. Enter the code Telegram sends you and your two-step verification password if prompted.
+3. Select a source you have permission to copy and a destination you can post to. **Estimate size** scans the source and shows a [breakdown by media type](docs/screenshots/estimate.png).
+4. Check the direction and select **Start clone**. After processing the history, the app watches for new messages until you choose **Stop clone**.
+
+![Transfer progress, file speed and recent activity](docs/screenshots/transfer.png)
+
+The tracker identifies each message by its **source channel and message ID**. Changing only the destination will still skip messages copied earlier. Use a separate tracker, such as a new SQLite database, to copy the same history to a second destination.
+
+## Settings and data
+
+Open **Settings → Storage and notifications** while the transfer is stopped. You can change parallel transfers, choose a tracker and send completion or error notices to Telegram Saved Messages.
+
+| Tracker | Where it stores progress |
+| --- | --- |
+| JSON (default) | `clone_tracker.json` |
+| SQLite | `clone_tracker.db` or the database path you choose |
+| Supabase | Your project, using the [table definitions](src/telegram_clone/tracker_supabase.py), URL and key |
+
+The default data directory is `src/telegram_clone/`. Keep `settings.json`, Telegram session files, tracker data and `downloads/` private. Settings include credentials in plain text. The panel has no separate access password. Keep it on localhost. No `.env` file is required.
+
+## Terminal and Docker
+
+After configuring Telegram in the panel, stop the web server before using the same session in the terminal. The CLI also lets you skip history and listen only for new messages.
+
+```sh
 uv run src/telegram_clone/main.py --cli
 ```
 
-## Docker Usage
+To run the panel in Docker, build the image and publish its port on localhost. The named volume keeps your settings and session between runs.
 
-You can run the application using Docker on Linux, macOS, or Windows. Docker must be installed and running. The web interface stores settings and the Telegram login session under `/app/src/telegram_clone`, so mount that directory to keep them when you remove or recreate the container. No `.env` file is required; enter credentials in the Settings panel.
-
-### 1. Build the image
-**Linux / macOS**
-```bash
+```sh
 docker build -t telegram-clone .
+docker run --rm -it -p 127.0.0.1:5000:5000 -v telegram-clone-data:/app/src/telegram_clone telegram-clone
 ```
 
-**Windows (PowerShell)**
-```powershell
-docker build -t telegram-clone .
+For the CLI, reuse that volume after stopping the web container.
+
+```sh
+docker run --rm -it -v telegram-clone-data:/app/src/telegram_clone telegram-clone uv run src/telegram_clone/main.py --cli
 ```
 
-### 2. Run the web interface
+## Contributing
 
-**Linux / macOS**
-```bash
-docker run -it --rm \
-  -p 5000:5000 \
-  -v telegram-clone-data:/app/src/telegram_clone \
-  telegram-clone
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands and how to report a problem without sharing account details.
 
-**Windows (PowerShell)**
-```powershell
-docker run -it --rm `
-  -p 5000:5000 `
-  -v telegram-clone-data:/app/src/telegram_clone `
-  telegram-clone
-```
+## License
 
-Open `http://localhost:5000` and enter your Telegram API credentials in Settings. Docker's named volume `telegram-clone-data` preserves settings, the Telegram session, and local tracking data between runs. To use a folder in the current directory instead, replace the volume option with `-v "$(pwd)/telegram-clone-data:/app/src/telegram_clone"` on Linux/macOS or `-v "${PWD}/telegram-clone-data:/app/src/telegram_clone"` in PowerShell.
-
-To run the command-line interface via Docker, use the same volume mount and append `--cli`. The CLI does not need a published web port.
-
-**Linux / macOS**
-```bash
-docker run -it --rm \
-  -v telegram-clone-data:/app/src/telegram_clone \
-  telegram-clone --cli
-```
-
-**Windows (PowerShell)**
-```powershell
-docker run -it --rm `
-  -v telegram-clone-data:/app/src/telegram_clone `
-  telegram-clone --cli
-```
+[MIT](LICENSE). The bundled Geist fonts use the [SIL Open Font License](assets/fonts/OFL.txt).
