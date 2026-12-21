@@ -79,7 +79,7 @@ docker run --rm -it -p 127.0.0.1:5000:5000 -v telegram-clone-data:/app/src/teleg
 For the CLI, reuse that volume after stopping the web container.
 
 ```sh
-docker run --rm -it -v telegram-clone-data:/app/src/telegram_clone telegram-clone uv run src/telegram_clone/main.py --cli
+docker run --rm -it -v telegram-clone-data:/app/src/telegram_clone telegram-clone --cli
 ```
 
 ## Contributing

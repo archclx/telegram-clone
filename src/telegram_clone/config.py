@@ -1,11 +1,11 @@
-"""Application settings persisted in settings.json beside the source files."""
+"""Application settings persisted in settings.json in the local data directory."""
 
 import json
 import os
 import tempfile
 from pathlib import Path
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(os.getenv("TELEGRAM_CLONE_DATA_DIR", Path(__file__).parent))
 SETTINGS_FILE = BASE_DIR / "settings.json"
 
 DEFAULTS = {
